@@ -1,0 +1,12 @@
+{
+  "name": "rolldown-reproductions",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "rolldown -c ./rolldown.config.ts"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "rolldown": "1.0.0-beta.15"
+  }
+}
