@@ -7,6 +7,9 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "rolldown": "1.0.0-beta.51"
+    "rolldown": "1.0.0-beta.54"
+  },
+  "devDependencies": {
+    "@vueuse/core": "^14.1.0"
   }
 }
