@@ -86,6 +86,10 @@ let activeEffectScope;
 function getCurrentScope() {
 	return activeEffectScope;
 }
+function onScopeDispose(fn, failSilently = false) {
+	if (activeEffectScope) activeEffectScope.cleanups.push(fn);
+	else if (!failSilently) warn$2(`onScopeDispose() is called when there is no active effect scope to be associated with.`);
+}
 let activeSub;
 const pausedQueueEffects = /* @__PURE__ */ new WeakSet();
 var ReactiveEffect = class {
@@ -2355,7 +2359,14 @@ function initDev() {
 initDev();
 
 //#endregion
-//#region node_modules/.pnpm/@vueuse+shared@14.1.0_vue@3.5.25/node_modules/@vueuse/shared/dist/index.js
+//#region node_modules/.pnpm/@vueuse+shared@13.9.0_vue@3.5.25/node_modules/@vueuse/shared/index.mjs
+function tryOnScopeDispose(fn) {
+	if (getCurrentScope()) {
+		onScopeDispose(fn);
+		return true;
+	}
+	return false;
+}
 const isClient = typeof window !== "undefined" && typeof document !== "undefined";
 const isWorker = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
 const toString = Object.prototype.toString;
@@ -2364,10 +2375,10 @@ function toArray(value) {
 	return Array.isArray(value) ? value : [value];
 }
 function cacheStringFunction(fn) {
-	const cache = Object.create(null);
-	return ((str) => {
+	const cache = /* @__PURE__ */ Object.create(null);
+	return (str) => {
 		return cache[str] || (cache[str] = fn(str));
-	});
+	};
 }
 const hyphenateRE = /\B([A-Z])/g;
 const hyphenate = cacheStringFunction((str) => str.replace(hyphenateRE, "-$1").toLowerCase());
@@ -2375,13 +2386,6 @@ const camelizeRE = /-(\w)/g;
 const camelize = cacheStringFunction((str) => {
 	return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : "");
 });
-/**
-* Extended `toRefs` that also accepts refs of an object.
-*
-* @see https://vueuse.org/toRefs
-* @param objectRef A ref or normal object or array.
-* @param options Options
-*/
 function toRefs(objectRef, options = {}) {
 	if (!isRef(objectRef)) return toRefs$1(objectRef);
 	const result = Array.isArray(objectRef.value) ? Array.from({ length: objectRef.value.length }) : {};
@@ -2390,8 +2394,8 @@ function toRefs(objectRef, options = {}) {
 			return objectRef.value[key];
 		},
 		set(v) {
-			var _toValue;
-			if ((_toValue = toValue(options.replaceRef)) !== null && _toValue !== void 0 ? _toValue : true) if (Array.isArray(objectRef.value)) {
+			var _a;
+			if ((_a = toValue(options.replaceRef)) != null ? _a : true) if (Array.isArray(objectRef.value)) {
 				const copy = [...objectRef.value];
 				copy[key] = v;
 				objectRef.value = copy;
@@ -2408,11 +2412,6 @@ function toRefs(objectRef, options = {}) {
 	}));
 	return result;
 }
-/**
-* Shorthand for watching value with {immediate: true}
-*
-* @see https://vueuse.org/watchImmediate
-*/
 function watchImmediate(source, cb, options) {
 	return watch(source, cb, {
 		...options,
@@ -2421,22 +2420,22 @@ function watchImmediate(source, cb, options) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@vueuse+core@14.1.0_vue@3.5.25/node_modules/@vueuse/core/dist/index.js
+//#region node_modules/.pnpm/@vueuse+core@13.9.0_vue@3.5.25/node_modules/@vueuse/core/index.mjs
 const defaultWindow = isClient ? window : void 0;
 const defaultDocument = isClient ? window.document : void 0;
 const defaultNavigator = isClient ? window.navigator : void 0;
 const defaultLocation = isClient ? window.location : void 0;
-/**
-* Get the dom element of a ref of element or Vue component instance
-*
-* @param elRef
-*/
 function unrefElement(elRef) {
-	var _$el;
+	var _a;
 	const plain = toValue(elRef);
-	return (_$el = plain === null || plain === void 0 ? void 0 : plain.$el) !== null && _$el !== void 0 ? _$el : plain;
+	return (_a = plain == null ? void 0 : plain.$el) != null ? _a : plain;
 }
 function useEventListener(...args) {
+	const cleanups = [];
+	const cleanup = () => {
+		cleanups.forEach((fn) => fn());
+		cleanups.length = 0;
+	};
 	const register = (el, event, listener, options) => {
 		el.addEventListener(event, listener, options);
 		return () => el.removeEventListener(event, listener, options);
@@ -2445,34 +2444,31 @@ function useEventListener(...args) {
 		const test = toArray(toValue(args[0])).filter((e) => e != null);
 		return test.every((e) => typeof e !== "string") ? test : void 0;
 	});
-	return watchImmediate(() => {
-		var _firstParamTargets$va, _firstParamTargets$va2;
+	const stopWatch = watchImmediate(() => {
+		var _a, _b;
 		return [
-			(_firstParamTargets$va = (_firstParamTargets$va2 = firstParamTargets.value) === null || _firstParamTargets$va2 === void 0 ? void 0 : _firstParamTargets$va2.map((e) => unrefElement(e))) !== null && _firstParamTargets$va !== void 0 ? _firstParamTargets$va : [defaultWindow].filter((e) => e != null),
+			(_b = (_a = firstParamTargets.value) == null ? void 0 : _a.map((e) => unrefElement(e))) != null ? _b : [defaultWindow].filter((e) => e != null),
 			toArray(toValue(firstParamTargets.value ? args[1] : args[0])),
 			toArray(unref(firstParamTargets.value ? args[2] : args[1])),
 			toValue(firstParamTargets.value ? args[3] : args[2])
 		];
-	}, ([raw_targets, raw_events, raw_listeners, raw_options], _, onCleanup) => {
-		if (!(raw_targets === null || raw_targets === void 0 ? void 0 : raw_targets.length) || !(raw_events === null || raw_events === void 0 ? void 0 : raw_events.length) || !(raw_listeners === null || raw_listeners === void 0 ? void 0 : raw_listeners.length)) return;
+	}, ([raw_targets, raw_events, raw_listeners, raw_options]) => {
+		cleanup();
+		if (!(raw_targets == null ? void 0 : raw_targets.length) || !(raw_events == null ? void 0 : raw_events.length) || !(raw_listeners == null ? void 0 : raw_listeners.length)) return;
 		const optionsClone = isObject(raw_options) ? { ...raw_options } : raw_options;
-		const cleanups = raw_targets.flatMap((el) => raw_events.flatMap((event) => raw_listeners.map((listener) => register(el, event, listener, optionsClone))));
-		onCleanup(() => {
-			cleanups.forEach((fn) => fn());
-		});
+		cleanups.push(...raw_targets.flatMap((el) => raw_events.flatMap((event) => raw_listeners.map((listener) => register(el, event, listener, optionsClone)))));
 	}, { flush: "post" });
+	const stop$1 = () => {
+		stopWatch();
+		cleanup();
+	};
+	tryOnScopeDispose(cleanup);
+	return stop$1;
 }
-/**
-* Make elements draggable.
-*
-* @see https://vueuse.org/useDraggable
-* @param target
-* @param options
-*/
 function useDraggable(target, options = {}) {
-	var _toValue;
-	const { pointerTypes, preventDefault: preventDefault$1, stopPropagation, exact, onMove, onEnd, onStart, initialValue, axis = "both", draggingElement = defaultWindow, containerElement, handle: draggingHandle = target, buttons = [0] } = options;
-	const position = ref((_toValue = toValue(initialValue)) !== null && _toValue !== void 0 ? _toValue : {
+	var _a;
+	const { pointerTypes, preventDefault, stopPropagation, exact, onMove, onEnd, onStart, initialValue, axis = "both", draggingElement = defaultWindow, containerElement, handle: draggingHandle = target, buttons = [0] } = options;
+	const position = ref((_a = toValue(initialValue)) != null ? _a : {
 		x: 0,
 		y: 0
 	});
@@ -2482,22 +2478,22 @@ function useDraggable(target, options = {}) {
 		return true;
 	};
 	const handleEvent = (e) => {
-		if (toValue(preventDefault$1)) e.preventDefault();
+		if (toValue(preventDefault)) e.preventDefault();
 		if (toValue(stopPropagation)) e.stopPropagation();
 	};
 	const start = (e) => {
-		var _container$getBoundin;
+		var _a2;
 		if (!toValue(buttons).includes(e.button)) return;
 		if (toValue(options.disabled) || !filterEvent(e)) return;
 		if (toValue(exact) && e.target !== toValue(target)) return;
 		const container = toValue(containerElement);
-		const containerRect = container === null || container === void 0 || (_container$getBoundin = container.getBoundingClientRect) === null || _container$getBoundin === void 0 ? void 0 : _container$getBoundin.call(container);
+		const containerRect = (_a2 = container == null ? void 0 : container.getBoundingClientRect) == null ? void 0 : _a2.call(container);
 		const targetRect = toValue(target).getBoundingClientRect();
 		const pos = {
 			x: e.clientX - (container ? targetRect.left - containerRect.left + container.scrollLeft : targetRect.left),
 			y: e.clientY - (container ? targetRect.top - containerRect.top + container.scrollTop : targetRect.top)
 		};
-		if ((onStart === null || onStart === void 0 ? void 0 : onStart(pos, e)) === false) return;
+		if ((onStart == null ? void 0 : onStart(pos, e)) === false) return;
 		pressedDelta.value = pos;
 		handleEvent(e);
 	};
@@ -2519,22 +2515,22 @@ function useDraggable(target, options = {}) {
 			x,
 			y
 		};
-		onMove === null || onMove === void 0 || onMove(position.value, e);
+		onMove == null || onMove(position.value, e);
 		handleEvent(e);
 	};
 	const end = (e) => {
 		if (toValue(options.disabled) || !filterEvent(e)) return;
 		if (!pressedDelta.value) return;
 		pressedDelta.value = void 0;
-		onEnd === null || onEnd === void 0 || onEnd(position.value, e);
+		onEnd == null || onEnd(position.value, e);
 		handleEvent(e);
 	};
 	if (isClient) {
 		const config = () => {
-			var _options$capture;
+			var _a2;
 			return {
-				capture: (_options$capture = options.capture) !== null && _options$capture !== void 0 ? _options$capture : true,
-				passive: !toValue(preventDefault$1)
+				capture: (_a2 = options.capture) != null ? _a2 : true,
+				passive: !toValue(preventDefault)
 			};
 		};
 		useEventListener(draggingHandle, "pointerdown", start, config);
