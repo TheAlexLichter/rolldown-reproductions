@@ -1,4 +1,3 @@
-//#region node_modules/.pnpm/@vue+shared@3.5.25/node_modules/@vue/shared/dist/shared.esm-bundler.js
 /**
 * @vue/shared v3.5.25
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
@@ -6,12 +5,11 @@
 **/
 /* @__NO_SIDE_EFFECTS__ */
 function makeMap(str) {
-	const map$1 = /* @__PURE__ */ Object.create(null);
-	for (const key of str.split(",")) map$1[key] = 1;
-	return (val) => val in map$1;
+	const map = /* @__PURE__ */ Object.create(null);
+	for (const key of str.split(",")) map[key] = 1;
+	return (val) => val in map;
 }
-const EMPTY_OBJ = Object.freeze({});
-const EMPTY_ARR = Object.freeze([]);
+const EMPTY_OBJ = {};
 const NOOP = () => {};
 const NO = () => false;
 const extend = Object.assign;
@@ -45,78 +43,43 @@ const cacheStringFunction$1 = (fn) => {
 	});
 };
 const camelizeRE$1 = /-\w/g;
-const camelize$1 = cacheStringFunction$1((str) => {
+cacheStringFunction$1((str) => {
 	return str.replace(camelizeRE$1, (c) => c.slice(1).toUpperCase());
 });
 const hyphenateRE$1 = /\B([A-Z])/g;
-const hyphenate$1 = cacheStringFunction$1((str) => str.replace(hyphenateRE$1, "-$1").toLowerCase());
+cacheStringFunction$1((str) => str.replace(hyphenateRE$1, "-$1").toLowerCase());
 const capitalize = cacheStringFunction$1((str) => {
 	return str.charAt(0).toUpperCase() + str.slice(1);
 });
-const toHandlerKey = cacheStringFunction$1((str) => {
+cacheStringFunction$1((str) => {
 	return str ? `on${capitalize(str)}` : ``;
 });
 const hasChanged = (value, oldValue) => !Object.is(value, oldValue);
-const def = (obj, key, value, writable = false) => {
-	Object.defineProperty(obj, key, {
-		configurable: true,
-		enumerable: false,
-		writable,
-		value
-	});
-};
 let _globalThis;
 const getGlobalThis = () => {
 	return _globalThis || (_globalThis = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
 };
-const specialBooleanAttrs = `itemscope,allowfullscreen,formnovalidate,ismap,nomodule,novalidate,readonly`;
-const isBooleanAttr = /* @__PURE__ */ makeMap(specialBooleanAttrs + `,async,autofocus,autoplay,controls,default,defer,disabled,hidden,inert,loop,open,required,reversed,scoped,seamless,checked,muted,multiple,selected`);
-
-//#endregion
-//#region node_modules/.pnpm/@vue+reactivity@3.5.25/node_modules/@vue/reactivity/dist/reactivity.esm-bundler.js
 /**
 * @vue/reactivity v3.5.25
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
-function warn$2(msg, ...args) {
-	console.warn(`[Vue warn] ${msg}`, ...args);
-}
 let activeEffectScope;
 function getCurrentScope() {
 	return activeEffectScope;
 }
-function onScopeDispose(fn, failSilently = false) {
-	if (activeEffectScope) activeEffectScope.cleanups.push(fn);
-	else if (!failSilently) warn$2(`onScopeDispose() is called when there is no active effect scope to be associated with.`);
-}
+function onScopeDispose(fn, failSilently = false) {}
 let activeSub;
 const pausedQueueEffects = /* @__PURE__ */ new WeakSet();
 var ReactiveEffect = class {
 	constructor(fn) {
 		this.fn = fn;
-		/**
-		* @internal
-		*/
 		this.deps = void 0;
-		/**
-		* @internal
-		*/
 		this.depsTail = void 0;
-		/**
-		* @internal
-		*/
 		this.flags = 5;
-		/**
-		* @internal
-		*/
 		this.next = void 0;
-		/**
-		* @internal
-		*/
 		this.cleanup = void 0;
 		this.scheduler = void 0;
-		if (activeEffectScope && activeEffectScope.active) activeEffectScope.effects.push(this);
 	}
 	pause() {
 		this.flags |= 64;
@@ -130,9 +93,6 @@ var ReactiveEffect = class {
 			}
 		}
 	}
-	/**
-	* @internal
-	*/
 	notify() {
 		if (this.flags & 2 && !(this.flags & 32)) return;
 		if (!(this.flags & 8)) batch(this);
@@ -149,7 +109,6 @@ var ReactiveEffect = class {
 		try {
 			return this.fn();
 		} finally {
-			if (activeSub !== this) warn$2("Active effect was not restored correctly - this is likely a Vue internal bug.");
 			cleanupDeps(this);
 			activeSub = prevEffect;
 			shouldTrack = prevShouldTrack;
@@ -170,9 +129,6 @@ var ReactiveEffect = class {
 		else if (this.scheduler) this.scheduler();
 		else this.runIfDirty();
 	}
-	/**
-	* @internal
-	*/
 	runIfDirty() {
 		if (isDirty(this)) this.run();
 	}
@@ -296,7 +252,6 @@ function removeSub(link, soft = false) {
 		nextSub.prevSub = prevSub;
 		link.nextSub = void 0;
 	}
-	if (dep.subsHead === link) dep.subsHead = nextSub;
 	if (dep.subs === link) {
 		dep.subs = prevSub;
 		if (!prevSub && dep.computed) {
@@ -353,28 +308,12 @@ var Dep = class {
 	constructor(computed$2) {
 		this.computed = computed$2;
 		this.version = 0;
-		/**
-		* Link between this dep and the current active effect
-		*/
 		this.activeLink = void 0;
-		/**
-		* Doubly linked list representing the subscribing effects (tail)
-		*/
 		this.subs = void 0;
-		/**
-		* For object property deps cleanup
-		*/
 		this.map = void 0;
 		this.key = void 0;
-		/**
-		* Subscriber counter
-		*/
 		this.sc = 0;
-		/**
-		* @internal
-		*/
 		this.__v_skip = true;
-		this.subsHead = void 0;
 	}
 	track(debugInfo) {
 		if (!activeSub || !shouldTrack || activeSub === this.computed) return;
@@ -401,7 +340,6 @@ var Dep = class {
 				if (activeSub.deps === link) activeSub.deps = next;
 			}
 		}
-		if (activeSub.onTrack) activeSub.onTrack(extend({ effect: activeSub }, debugInfo));
 		return link;
 	}
 	trigger(debugInfo) {
@@ -412,7 +350,6 @@ var Dep = class {
 	notify(debugInfo) {
 		startBatch();
 		try {
-			for (let head = this.subsHead; head; head = head.nextSub) if (head.sub.onTrigger && !(head.sub.flags & 8)) head.sub.onTrigger(extend({ effect: head.sub }, debugInfo));
 			for (let link = this.subs; link; link = link.prevSub) if (link.sub.notify()) link.sub.dep.notify();
 		} finally {
 			endBatch();
@@ -432,14 +369,13 @@ function addSub(link) {
 			link.prevSub = currentTail;
 			if (currentTail) currentTail.nextSub = link;
 		}
-		if (link.dep.subsHead === void 0) link.dep.subsHead = link;
 		link.dep.subs = link;
 	}
 }
 const targetMap = /* @__PURE__ */ new WeakMap();
-const ITERATE_KEY = Symbol("Object iterate");
-const MAP_KEY_ITERATE_KEY = Symbol("Map keys iterate");
-const ARRAY_ITERATE_KEY = Symbol("Array iterate");
+const ITERATE_KEY = Symbol("");
+const MAP_KEY_ITERATE_KEY = Symbol("");
+const ARRAY_ITERATE_KEY = Symbol("");
 function track(target, type, key) {
 	if (shouldTrack && activeSub) {
 		let depsMap = targetMap.get(target);
@@ -450,11 +386,7 @@ function track(target, type, key) {
 			dep.map = depsMap;
 			dep.key = key;
 		}
-		dep.track({
-			target,
-			type,
-			key
-		});
+		dep.track();
 	}
 }
 function trigger(target, type, key, newValue, oldValue, oldTarget) {
@@ -464,14 +396,7 @@ function trigger(target, type, key, newValue, oldValue, oldTarget) {
 		return;
 	}
 	const run = (dep) => {
-		if (dep) dep.trigger({
-			target,
-			type,
-			key,
-			newValue,
-			oldValue,
-			oldTarget
-		});
+		if (dep) dep.trigger();
 	};
 	startBatch();
 	if (type === "clear") depsMap.forEach(run);
@@ -731,10 +656,8 @@ var MutableReactiveHandler = class extends BaseReactiveHandler {
 				oldValue = toRaw(oldValue);
 				value = toRaw(value);
 			}
-			if (!isArrayWithIntegerKey && isRef(oldValue) && !isRef(value)) if (isOldValueReadonly) {
-				warn$2(`Set operation on key "${String(key)}" failed: target is readonly.`, target[key]);
-				return true;
-			} else {
+			if (!isArrayWithIntegerKey && isRef(oldValue) && !isRef(value)) if (isOldValueReadonly) return true;
+			else {
 				oldValue.value = value;
 				return true;
 			}
@@ -769,17 +692,14 @@ var ReadonlyReactiveHandler = class extends BaseReactiveHandler {
 		super(true, isShallow2);
 	}
 	set(target, key) {
-		warn$2(`Set operation on key "${String(key)}" failed: target is readonly.`, target);
 		return true;
 	}
 	deleteProperty(target, key) {
-		warn$2(`Delete operation on key "${String(key)}" failed: target is readonly.`, target);
 		return true;
 	}
 };
 const mutableHandlers = /* @__PURE__ */ new MutableReactiveHandler();
 const readonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler();
-const shallowReadonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler(true);
 const toShallow = (value) => value;
 const getProto = (v) => Reflect.getPrototypeOf(v);
 function createIterableMethod(method, isReadonly2, isShallow2) {
@@ -811,10 +731,6 @@ function createIterableMethod(method, isReadonly2, isShallow2) {
 }
 function createReadonlyMethod(type) {
 	return function(...args) {
-		{
-			const key = args[0] ? `on key "${args[0]}" ` : ``;
-			warn$2(`${capitalize(type)} operation ${key}failed: target is readonly.`, toRaw(this));
-		}
 		return type === "delete" ? false : type === "clear" ? void 0 : this;
 	};
 }
@@ -883,7 +799,7 @@ function createInstrumentations(readonly$1, shallow) {
 			if (!hadKey) {
 				key = toRaw(key);
 				hadKey = has.call(target, key);
-			} else checkIdentityKeys(target, has, key);
+			}
 			const oldValue = get.call(target, key);
 			target.set(key, value);
 			if (!hadKey) trigger(target, "add", key, value);
@@ -897,7 +813,7 @@ function createInstrumentations(readonly$1, shallow) {
 			if (!hadKey) {
 				key = toRaw(key);
 				hadKey = has.call(target, key);
-			} else checkIdentityKeys(target, has, key);
+			}
 			const oldValue = get ? get.call(target, key) : void 0;
 			const result = target.delete(key);
 			if (hadKey) trigger(target, "delete", key, void 0, oldValue);
@@ -906,7 +822,7 @@ function createInstrumentations(readonly$1, shallow) {
 		clear() {
 			const target = toRaw(this);
 			const hadItems = target.size !== 0;
-			const oldTarget = isMap(target) ? new Map(target) : new Set(target);
+			const oldTarget = void 0;
 			const result = target.clear();
 			if (hadItems) trigger(target, "clear", void 0, void 0, oldTarget);
 			return result;
@@ -933,14 +849,6 @@ function createInstrumentationGetter(isReadonly2, shallow) {
 }
 const mutableCollectionHandlers = { get: /* @__PURE__ */ createInstrumentationGetter(false, false) };
 const readonlyCollectionHandlers = { get: /* @__PURE__ */ createInstrumentationGetter(true, false) };
-const shallowReadonlyCollectionHandlers = { get: /* @__PURE__ */ createInstrumentationGetter(true, true) };
-function checkIdentityKeys(target, has, key) {
-	const rawKey = toRaw(key);
-	if (rawKey !== key && has.call(target, rawKey)) {
-		const type = toRawType(target);
-		warn$2(`Reactive ${type} contains both the raw and reactive versions of the same object${type === `Map` ? ` as keys` : ``}, which can lead to inconsistencies. Avoid differentiating between the raw and reactive versions of an object and only use the reactive version if possible.`);
-	}
-}
 const reactiveMap = /* @__PURE__ */ new WeakMap();
 const shallowReactiveMap = /* @__PURE__ */ new WeakMap();
 const readonlyMap = /* @__PURE__ */ new WeakMap();
@@ -966,14 +874,8 @@ function reactive(target) {
 function readonly(target) {
 	return createReactiveObject(target, true, readonlyHandlers, readonlyCollectionHandlers, readonlyMap);
 }
-function shallowReadonly(target) {
-	return createReactiveObject(target, true, shallowReadonlyHandlers, shallowReadonlyCollectionHandlers, shallowReadonlyMap);
-}
 function createReactiveObject(target, isReadonly2, baseHandlers, collectionHandlers, proxyMap) {
-	if (!isObject$1(target)) {
-		warn$2(`value cannot be made ${isReadonly2 ? "readonly" : "reactive"}: ${String(target)}`);
-		return target;
-	}
+	if (!isObject$1(target)) return target;
 	if (target["__v_raw"] && !(isReadonly2 && target["__v_isReactive"])) return target;
 	const targetType = getTargetType(target);
 	if (targetType === 0) return target;
@@ -1000,10 +902,6 @@ function toRaw(observed) {
 	const raw = observed && observed["__v_raw"];
 	return raw ? toRaw(raw) : observed;
 }
-function markRaw(value) {
-	if (!hasOwn$1(value, "__v_skip") && Object.isExtensible(value)) def(value, "__v_skip", true);
-	return value;
-}
 const toReactive = (value) => isObject$1(value) ? reactive(value) : value;
 const toReadonly = (value) => isObject$1(value) ? readonly(value) : value;
 function isRef(r) {
@@ -1026,11 +924,7 @@ var RefImpl = class {
 		this["__v_isShallow"] = isShallow2;
 	}
 	get value() {
-		this.dep.track({
-			target: this,
-			type: "get",
-			key: "value"
-		});
+		this.dep.track();
 		return this._value;
 	}
 	set value(newValue) {
@@ -1040,13 +934,7 @@ var RefImpl = class {
 		if (hasChanged(newValue, oldValue)) {
 			this._rawValue = newValue;
 			this._value = useDirectValue ? newValue : toReactive(newValue);
-			this.dep.trigger({
-				target: this,
-				type: "set",
-				key: "value",
-				newValue,
-				oldValue
-			});
+			this.dep.trigger();
 		}
 	}
 };
@@ -1055,19 +943,6 @@ function unref(ref2) {
 }
 function toValue(source) {
 	return isFunction(source) ? source() : unref(source);
-}
-const shallowUnwrapHandlers = {
-	get: (target, key, receiver) => key === "__v_raw" ? target : unref(Reflect.get(target, key, receiver)),
-	set: (target, key, value, receiver) => {
-		const oldValue = target[key];
-		if (isRef(oldValue) && !isRef(value)) {
-			oldValue.value = value;
-			return true;
-		} else return Reflect.set(target, key, value, receiver);
-	}
-};
-function proxyRefs(objectWithRefs) {
-	return isReactive(objectWithRefs) ? objectWithRefs : new Proxy(objectWithRefs, shallowUnwrapHandlers);
 }
 var CustomRefImpl = class {
 	constructor(factory) {
@@ -1089,7 +964,6 @@ function customRef(factory) {
 	return new CustomRefImpl(factory);
 }
 function toRefs$1(object) {
-	if (!isProxy(object)) warn$2(`toRefs() expects a reactive object but received a plain one.`);
 	const ret = isArray(object) ? new Array(object.length) : {};
 	for (const key in object) ret[key] = propertyToRef(object, key);
 	return ret;
@@ -1135,45 +1009,18 @@ var ComputedRefImpl = class {
 	constructor(fn, setter, isSSR) {
 		this.fn = fn;
 		this.setter = setter;
-		/**
-		* @internal
-		*/
 		this._value = void 0;
-		/**
-		* @internal
-		*/
 		this.dep = new Dep(this);
-		/**
-		* @internal
-		*/
 		this.__v_isRef = true;
-		/**
-		* @internal
-		*/
 		this.deps = void 0;
-		/**
-		* @internal
-		*/
 		this.depsTail = void 0;
-		/**
-		* @internal
-		*/
 		this.flags = 16;
-		/**
-		* @internal
-		*/
 		this.globalVersion = globalVersion - 1;
-		/**
-		* @internal
-		*/
 		this.next = void 0;
 		this.effect = this;
 		this["__v_isReadonly"] = !setter;
 		this.isSSR = isSSR;
 	}
-	/**
-	* @internal
-	*/
 	notify() {
 		this.flags |= 16;
 		if (!(this.flags & 8) && activeSub !== this) {
@@ -1182,18 +1029,13 @@ var ComputedRefImpl = class {
 		}
 	}
 	get value() {
-		const link = this.dep.track({
-			target: this,
-			type: "get",
-			key: "value"
-		});
+		const link = this.dep.track();
 		refreshComputed(this);
 		if (link) link.version = this.dep.version;
 		return this._value;
 	}
 	set value(newValue) {
 		if (this.setter) this.setter(newValue);
-		else warn$2("Write operation failed: computed value is readonly");
 	}
 };
 function computed$1(getterOrOptions, debugOptions, isSSR = false) {
@@ -1204,12 +1046,7 @@ function computed$1(getterOrOptions, debugOptions, isSSR = false) {
 		getter = getterOrOptions.get;
 		setter = getterOrOptions.set;
 	}
-	const cRef = new ComputedRefImpl(getter, setter, isSSR);
-	if (debugOptions && !isSSR) {
-		cRef.onTrack = debugOptions.onTrack;
-		cRef.onTrigger = debugOptions.onTrigger;
-	}
-	return cRef;
+	return new ComputedRefImpl(getter, setter, isSSR);
 }
 const INITIAL_WATCHER_VALUE = {};
 const cleanupMap = /* @__PURE__ */ new WeakMap();
@@ -1219,13 +1056,10 @@ function onWatcherCleanup(cleanupFn, failSilently = false, owner = activeWatcher
 		let cleanups = cleanupMap.get(owner);
 		if (!cleanups) cleanupMap.set(owner, cleanups = []);
 		cleanups.push(cleanupFn);
-	} else if (!failSilently) warn$2(`onWatcherCleanup() was called when there was no active watcher to associate with.`);
+	}
 }
 function watch$1(source, cb, options = EMPTY_OBJ) {
 	const { immediate, deep, once, scheduler, augmentJob, call } = options;
-	const warnInvalidSource = (s) => {
-		(options.onWarn || warn$2)(`Invalid watch source: `, s, `A watch source can only be a getter/effect function, a ref, a reactive object, or an array of these types.`);
-	};
 	const reactiveGetter = (source2) => {
 		if (deep) return source2;
 		if (isShallow(source2) || deep === false || deep === 0) return traverse(source2, 1);
@@ -1250,7 +1084,6 @@ function watch$1(source, cb, options = EMPTY_OBJ) {
 			if (isRef(s)) return s.value;
 			else if (isReactive(s)) return reactiveGetter(s);
 			else if (isFunction(s)) return call ? call(s, 2) : s();
-			else warnInvalidSource(s);
 		});
 	} else if (isFunction(source)) if (cb) getter = call ? () => call(source, 2) : source;
 	else getter = () => {
@@ -1270,10 +1103,7 @@ function watch$1(source, cb, options = EMPTY_OBJ) {
 			activeWatcher = currentEffect;
 		}
 	};
-	else {
-		getter = NOOP;
-		warnInvalidSource(source);
-	}
+	else getter = NOOP;
 	if (cb && deep) {
 		const baseGetter = getter;
 		const depth = deep === true ? Infinity : deep;
@@ -1326,8 +1156,6 @@ function watch$1(source, cb, options = EMPTY_OBJ) {
 			cleanupMap.delete(effect$1);
 		}
 	};
-	effect$1.onTrack = options.onTrack;
-	effect$1.onTrigger = options.onTrigger;
 	if (cb) if (immediate) job(true);
 	else oldValue = effect$1.run();
 	else if (scheduler) scheduler(job.bind(null, true), true);
@@ -1354,142 +1182,11 @@ function traverse(value, depth = Infinity, seen) {
 	}
 	return value;
 }
-
-//#endregion
-//#region node_modules/.pnpm/@vue+runtime-core@3.5.25/node_modules/@vue/runtime-core/dist/runtime-core.esm-bundler.js
 /**
 * @vue/runtime-core v3.5.25
 * (c) 2018-present Yuxi (Evan) You and Vue contributors
 * @license MIT
 **/
-const stack = [];
-function pushWarningContext(vnode) {
-	stack.push(vnode);
-}
-function popWarningContext() {
-	stack.pop();
-}
-let isWarning = false;
-function warn$1(msg, ...args) {
-	if (isWarning) return;
-	isWarning = true;
-	pauseTracking();
-	const instance = stack.length ? stack[stack.length - 1].component : null;
-	const appWarnHandler = instance && instance.appContext.config.warnHandler;
-	const trace = getComponentTrace();
-	if (appWarnHandler) callWithErrorHandling(appWarnHandler, instance, 11, [
-		msg + args.map((a) => {
-			var _a, _b;
-			return (_b = (_a = a.toString) == null ? void 0 : _a.call(a)) != null ? _b : JSON.stringify(a);
-		}).join(""),
-		instance && instance.proxy,
-		trace.map(({ vnode }) => `at <${formatComponentName(instance, vnode.type)}>`).join("\n"),
-		trace
-	]);
-	else {
-		const warnArgs = [`[Vue warn]: ${msg}`, ...args];
-		if (trace.length && true) warnArgs.push(`
-`, ...formatTrace(trace));
-		console.warn(...warnArgs);
-	}
-	resetTracking();
-	isWarning = false;
-}
-function getComponentTrace() {
-	let currentVNode = stack[stack.length - 1];
-	if (!currentVNode) return [];
-	const normalizedStack = [];
-	while (currentVNode) {
-		const last = normalizedStack[0];
-		if (last && last.vnode === currentVNode) last.recurseCount++;
-		else normalizedStack.push({
-			vnode: currentVNode,
-			recurseCount: 0
-		});
-		const parentInstance = currentVNode.component && currentVNode.component.parent;
-		currentVNode = parentInstance && parentInstance.vnode;
-	}
-	return normalizedStack;
-}
-function formatTrace(trace) {
-	const logs = [];
-	trace.forEach((entry, i) => {
-		logs.push(...i === 0 ? [] : [`
-`], ...formatTraceEntry(entry));
-	});
-	return logs;
-}
-function formatTraceEntry({ vnode, recurseCount }) {
-	const postfix = recurseCount > 0 ? `... (${recurseCount} recursive calls)` : ``;
-	const isRoot = vnode.component ? vnode.component.parent == null : false;
-	const open = ` at <${formatComponentName(vnode.component, vnode.type, isRoot)}`;
-	const close = `>` + postfix;
-	return vnode.props ? [
-		open,
-		...formatProps(vnode.props),
-		close
-	] : [open + close];
-}
-function formatProps(props) {
-	const res = [];
-	const keys = Object.keys(props);
-	keys.slice(0, 3).forEach((key) => {
-		res.push(...formatProp(key, props[key]));
-	});
-	if (keys.length > 3) res.push(` ...`);
-	return res;
-}
-function formatProp(key, value, raw) {
-	if (isString(value)) {
-		value = JSON.stringify(value);
-		return raw ? value : [`${key}=${value}`];
-	} else if (typeof value === "number" || typeof value === "boolean" || value == null) return raw ? value : [`${key}=${value}`];
-	else if (isRef(value)) {
-		value = formatProp(key, toRaw(value.value), true);
-		return raw ? value : [
-			`${key}=Ref<`,
-			value,
-			`>`
-		];
-	} else if (isFunction(value)) return [`${key}=fn${value.name ? `<${value.name}>` : ``}`];
-	else {
-		value = toRaw(value);
-		return raw ? value : [`${key}=`, value];
-	}
-}
-const ErrorTypeStrings$1 = {
-	["sp"]: "serverPrefetch hook",
-	["bc"]: "beforeCreate hook",
-	["c"]: "created hook",
-	["bm"]: "beforeMount hook",
-	["m"]: "mounted hook",
-	["bu"]: "beforeUpdate hook",
-	["u"]: "updated",
-	["bum"]: "beforeUnmount hook",
-	["um"]: "unmounted hook",
-	["a"]: "activated hook",
-	["da"]: "deactivated hook",
-	["ec"]: "errorCaptured hook",
-	["rtc"]: "renderTracked hook",
-	["rtg"]: "renderTriggered hook",
-	[0]: "setup function",
-	[1]: "render function",
-	[2]: "watcher getter",
-	[3]: "watcher callback",
-	[4]: "watcher cleanup function",
-	[5]: "native event handler",
-	[6]: "component event handler",
-	[7]: "vnode hook",
-	[8]: "directive hook",
-	[9]: "transition hook",
-	[10]: "app errorHandler",
-	[11]: "app warnHandler",
-	[12]: "ref function",
-	[13]: "async component loader",
-	[14]: "scheduler flush",
-	[15]: "component update",
-	[16]: "app unmount cleanup function"
-};
 function callWithErrorHandling(fn, instance, type, args) {
 	try {
 		return args ? fn(...args) : fn();
@@ -1509,7 +1206,7 @@ function callWithAsyncErrorHandling(fn, instance, type, args) {
 		const values = [];
 		for (let i = 0; i < fn.length; i++) values.push(callWithAsyncErrorHandling(fn[i], instance, type, args));
 		return values;
-	} else warn$1(`Invalid value type passed to callWithAsyncErrorHandling(): ${typeof fn}`);
+	}
 }
 function handleError(err, instance, type, throwInDev = true) {
 	const contextVNode = instance ? instance.vnode : null;
@@ -1517,7 +1214,7 @@ function handleError(err, instance, type, throwInDev = true) {
 	if (instance) {
 		let cur = instance.parent;
 		const exposedInstance = instance.proxy;
-		const errorInfo = ErrorTypeStrings$1[type];
+		const errorInfo = `https://vuejs.org/error-reference/#runtime-${type}`;
 		while (cur) {
 			const errorCapturedHooks = cur.ec;
 			if (errorCapturedHooks) {
@@ -1539,14 +1236,8 @@ function handleError(err, instance, type, throwInDev = true) {
 	logError(err, type, contextVNode, throwInDev, throwUnhandledErrorInProduction);
 }
 function logError(err, type, contextVNode, throwInDev = true, throwInProd = false) {
-	{
-		const info = ErrorTypeStrings$1[type];
-		if (contextVNode) pushWarningContext(contextVNode);
-		warn$1(`Unhandled error${info ? ` during execution of ${info}` : ``}`);
-		if (contextVNode) popWarningContext();
-		if (throwInDev) throw err;
-		else console.error(err);
-	}
+	if (throwInProd) throw err;
+	else console.error(err);
 }
 const queue = [];
 let flushIndex = -1;
@@ -1555,11 +1246,6 @@ let activePostFlushCbs = null;
 let postFlushIndex = 0;
 const resolvedPromise = /* @__PURE__ */ Promise.resolve();
 let currentFlushPromise = null;
-const RECURSION_LIMIT = 100;
-function nextTick(fn) {
-	const p = currentFlushPromise || resolvedPromise;
-	return fn ? p.then(this ? fn.bind(this) : fn) : p;
-}
 function findInsertionIndex(id) {
 	let start = flushIndex + 1;
 	let end = queue.length;
@@ -1604,10 +1290,8 @@ function flushPostFlushCbs(seen) {
 			return;
 		}
 		activePostFlushCbs = deduped;
-		seen = seen || /* @__PURE__ */ new Map();
 		for (postFlushIndex = 0; postFlushIndex < activePostFlushCbs.length; postFlushIndex++) {
 			const cb = activePostFlushCbs[postFlushIndex];
-			if (checkRecursiveUpdates(seen, cb)) continue;
 			if (cb.flags & 4) cb.flags &= -2;
 			if (!(cb.flags & 8)) cb();
 			cb.flags &= -2;
@@ -1618,13 +1302,10 @@ function flushPostFlushCbs(seen) {
 }
 const getId = (job) => job.id == null ? job.flags & 2 ? -1 : Infinity : job.id;
 function flushJobs(seen) {
-	seen = seen || /* @__PURE__ */ new Map();
-	const check = (job) => checkRecursiveUpdates(seen, job);
 	try {
 		for (flushIndex = 0; flushIndex < queue.length; flushIndex++) {
 			const job = queue[flushIndex];
 			if (job && !(job.flags & 8)) {
-				if (check(job)) continue;
 				if (job.flags & 4) job.flags &= -2;
 				callWithErrorHandling(job, job.i, job.i ? 15 : 14);
 				if (!(job.flags & 4)) job.flags &= -2;
@@ -1642,107 +1323,9 @@ function flushJobs(seen) {
 		if (queue.length || pendingPostFlushCbs.length) flushJobs(seen);
 	}
 }
-function checkRecursiveUpdates(seen, fn) {
-	const count = seen.get(fn) || 0;
-	if (count > RECURSION_LIMIT) {
-		const instance = fn.i;
-		const componentName = instance && getComponentName(instance.type);
-		handleError(`Maximum recursive updates exceeded${componentName ? ` in component <${componentName}>` : ``}. This means you have a reactive effect that is mutating its own dependencies and thus recursively triggering itself. Possible sources include component template, render function, updated hook or watcher source function.`, null, 10);
-		return true;
-	}
-	seen.set(fn, count + 1);
-	return false;
-}
-let isHmrUpdating = false;
-const hmrDirtyComponents = /* @__PURE__ */ new Map();
-getGlobalThis().__VUE_HMR_RUNTIME__ = {
-	createRecord: tryWrap(createRecord),
-	rerender: tryWrap(rerender),
-	reload: tryWrap(reload)
-};
-const map = /* @__PURE__ */ new Map();
-function createRecord(id, initialDef) {
-	if (map.has(id)) return false;
-	map.set(id, {
-		initialDef: normalizeClassComponent(initialDef),
-		instances: /* @__PURE__ */ new Set()
-	});
-	return true;
-}
-function normalizeClassComponent(component) {
-	return isClassComponent(component) ? component.__vccOpts : component;
-}
-function rerender(id, newRender) {
-	const record = map.get(id);
-	if (!record) return;
-	record.initialDef.render = newRender;
-	[...record.instances].forEach((instance) => {
-		if (newRender) {
-			instance.render = newRender;
-			normalizeClassComponent(instance.type).render = newRender;
-		}
-		instance.renderCache = [];
-		isHmrUpdating = true;
-		if (!(instance.job.flags & 8)) instance.update();
-		isHmrUpdating = false;
-	});
-}
-function reload(id, newComp) {
-	const record = map.get(id);
-	if (!record) return;
-	newComp = normalizeClassComponent(newComp);
-	updateComponentDef(record.initialDef, newComp);
-	const instances = [...record.instances];
-	for (let i = 0; i < instances.length; i++) {
-		const instance = instances[i];
-		const oldComp = normalizeClassComponent(instance.type);
-		let dirtyInstances = hmrDirtyComponents.get(oldComp);
-		if (!dirtyInstances) {
-			if (oldComp !== record.initialDef) updateComponentDef(oldComp, newComp);
-			hmrDirtyComponents.set(oldComp, dirtyInstances = /* @__PURE__ */ new Set());
-		}
-		dirtyInstances.add(instance);
-		instance.appContext.propsCache.delete(instance.type);
-		instance.appContext.emitsCache.delete(instance.type);
-		instance.appContext.optionsCache.delete(instance.type);
-		if (instance.ceReload) {
-			dirtyInstances.add(instance);
-			instance.ceReload(newComp.styles);
-			dirtyInstances.delete(instance);
-		} else if (instance.parent) queueJob(() => {
-			if (!(instance.job.flags & 8)) {
-				isHmrUpdating = true;
-				instance.parent.update();
-				isHmrUpdating = false;
-				dirtyInstances.delete(instance);
-			}
-		});
-		else if (instance.appContext.reload) instance.appContext.reload();
-		else if (typeof window !== "undefined") window.location.reload();
-		else console.warn("[HMR] Root or manually mounted instance modified. Full reload required.");
-		if (instance.root.ce && instance !== instance.root) instance.root.ce._removeChildStyle(oldComp);
-	}
-	queuePostFlushCb(() => {
-		hmrDirtyComponents.clear();
-	});
-}
-function updateComponentDef(oldComp, newComp) {
-	extend(oldComp, newComp);
-	for (const key in oldComp) if (key !== "__file" && !(key in newComp)) delete oldComp[key];
-}
-function tryWrap(fn) {
-	return (id, arg) => {
-		try {
-			return fn(id, arg);
-		} catch (e) {
-			console.error(e);
-			console.warn(`[HMR] Something went wrong during Vue component hot-reload. Full reload required.`);
-		}
-	};
-}
 let currentRenderingInstance = null;
-const requestIdleCallback = getGlobalThis().requestIdleCallback || ((cb) => setTimeout(cb, 1));
-const cancelIdleCallback = getGlobalThis().cancelIdleCallback || ((id) => clearTimeout(id));
+getGlobalThis().requestIdleCallback;
+getGlobalThis().cancelIdleCallback;
 function injectHook(type, hook, target = currentInstance, prepend = false) {
 	if (target) {
 		const hooks = target[type] || (target[type] = []);
@@ -1757,226 +1340,20 @@ function injectHook(type, hook, target = currentInstance, prepend = false) {
 		if (prepend) hooks.unshift(wrappedHook);
 		else hooks.push(wrappedHook);
 		return wrappedHook;
-	} else warn$1(`${toHandlerKey(ErrorTypeStrings$1[type].replace(/ hook$/, ""))} is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.`);
+	}
 }
 const createHook = (lifecycle) => (hook, target = currentInstance) => {
 	if (!isInSSRComponentSetup || lifecycle === "sp") injectHook(lifecycle, (...args) => hook(...args), target);
 };
-const onBeforeMount = createHook("bm");
-const onMounted = createHook("m");
-const onBeforeUpdate = createHook("bu");
-const onUpdated = createHook("u");
-const onBeforeUnmount = createHook("bum");
-const onUnmounted = createHook("um");
-const onServerPrefetch = createHook("sp");
-const onRenderTriggered = createHook("rtg");
-const onRenderTracked = createHook("rtc");
-const NULL_DYNAMIC_COMPONENT = Symbol.for("v-ndc");
-const getPublicInstance = (i) => {
-	if (!i) return null;
-	if (isStatefulComponent(i)) return getComponentPublicInstance(i);
-	return getPublicInstance(i.parent);
-};
-const publicPropertiesMap = /* @__PURE__ */ extend(/* @__PURE__ */ Object.create(null), {
-	$: (i) => i,
-	$el: (i) => i.vnode.el,
-	$data: (i) => i.data,
-	$props: (i) => shallowReadonly(i.props),
-	$attrs: (i) => shallowReadonly(i.attrs),
-	$slots: (i) => shallowReadonly(i.slots),
-	$refs: (i) => shallowReadonly(i.refs),
-	$parent: (i) => getPublicInstance(i.parent),
-	$root: (i) => getPublicInstance(i.root),
-	$host: (i) => i.ce,
-	$emit: (i) => i.emit,
-	$options: (i) => __VUE_OPTIONS_API__ ? resolveMergedOptions(i) : i.type,
-	$forceUpdate: (i) => i.f || (i.f = () => {
-		queueJob(i.update);
-	}),
-	$nextTick: (i) => i.n || (i.n = nextTick.bind(i.proxy)),
-	$watch: (i) => __VUE_OPTIONS_API__ ? instanceWatch.bind(i) : NOOP
-});
-const isReservedPrefix = (key) => key === "_" || key === "$";
-const hasSetupBinding = (state, key) => state !== EMPTY_OBJ && !state.__isScriptSetup && hasOwn$1(state, key);
-const PublicInstanceProxyHandlers = {
-	get({ _: instance }, key) {
-		if (key === "__v_skip") return true;
-		const { ctx, setupState, data, props, accessCache, type, appContext } = instance;
-		if (key === "__isVue") return true;
-		if (key[0] !== "$") {
-			const n = accessCache[key];
-			if (n !== void 0) switch (n) {
-				case 1: return setupState[key];
-				case 2: return data[key];
-				case 4: return ctx[key];
-				case 3: return props[key];
-			}
-			else if (hasSetupBinding(setupState, key)) {
-				accessCache[key] = 1;
-				return setupState[key];
-			} else if (__VUE_OPTIONS_API__ && data !== EMPTY_OBJ && hasOwn$1(data, key)) {
-				accessCache[key] = 2;
-				return data[key];
-			} else if (hasOwn$1(props, key)) {
-				accessCache[key] = 3;
-				return props[key];
-			} else if (ctx !== EMPTY_OBJ && hasOwn$1(ctx, key)) {
-				accessCache[key] = 4;
-				return ctx[key];
-			} else if (!__VUE_OPTIONS_API__ || shouldCacheAccess) accessCache[key] = 0;
-		}
-		const publicGetter = publicPropertiesMap[key];
-		let cssModule, globalProperties;
-		if (publicGetter) {
-			if (key === "$attrs") {
-				track(instance.attrs, "get", "");
-				markAttrsAccessed();
-			} else if (key === "$slots") track(instance, "get", key);
-			return publicGetter(instance);
-		} else if ((cssModule = type.__cssModules) && (cssModule = cssModule[key])) return cssModule;
-		else if (ctx !== EMPTY_OBJ && hasOwn$1(ctx, key)) {
-			accessCache[key] = 4;
-			return ctx[key];
-		} else if (globalProperties = appContext.config.globalProperties, hasOwn$1(globalProperties, key)) return globalProperties[key];
-		else if (currentRenderingInstance && (!isString(key) || key.indexOf("__v") !== 0)) {
-			if (data !== EMPTY_OBJ && isReservedPrefix(key[0]) && hasOwn$1(data, key)) warn$1(`Property ${JSON.stringify(key)} must be accessed via $data because it starts with a reserved character ("$" or "_") and is not proxied on the render context.`);
-			else if (instance === currentRenderingInstance) warn$1(`Property ${JSON.stringify(key)} was accessed during render but is not defined on instance.`);
-		}
-	},
-	set({ _: instance }, key, value) {
-		const { data, setupState, ctx } = instance;
-		if (hasSetupBinding(setupState, key)) {
-			setupState[key] = value;
-			return true;
-		} else if (setupState.__isScriptSetup && hasOwn$1(setupState, key)) {
-			warn$1(`Cannot mutate <script setup> binding "${key}" from Options API.`);
-			return false;
-		} else if (__VUE_OPTIONS_API__ && data !== EMPTY_OBJ && hasOwn$1(data, key)) {
-			data[key] = value;
-			return true;
-		} else if (hasOwn$1(instance.props, key)) {
-			warn$1(`Attempting to mutate prop "${key}". Props are readonly.`);
-			return false;
-		}
-		if (key[0] === "$" && key.slice(1) in instance) {
-			warn$1(`Attempting to mutate public property "${key}". Properties starting with $ are reserved and readonly.`);
-			return false;
-		} else if (key in instance.appContext.config.globalProperties) Object.defineProperty(ctx, key, {
-			enumerable: true,
-			configurable: true,
-			value
-		});
-		else ctx[key] = value;
-		return true;
-	},
-	has({ _: { data, setupState, accessCache, ctx, appContext, props, type } }, key) {
-		let cssModules;
-		return !!(accessCache[key] || __VUE_OPTIONS_API__ && data !== EMPTY_OBJ && key[0] !== "$" && hasOwn$1(data, key) || hasSetupBinding(setupState, key) || hasOwn$1(props, key) || hasOwn$1(ctx, key) || hasOwn$1(publicPropertiesMap, key) || hasOwn$1(appContext.config.globalProperties, key) || (cssModules = type.__cssModules) && cssModules[key]);
-	},
-	defineProperty(target, key, descriptor) {
-		if (descriptor.get != null) target._.accessCache[key] = 0;
-		else if (hasOwn$1(descriptor, "value")) this.set(target, key, descriptor.value, null);
-		return Reflect.defineProperty(target, key, descriptor);
-	}
-};
-PublicInstanceProxyHandlers.ownKeys = (target) => {
-	warn$1(`Avoid app logic that relies on enumerating keys on a component instance. The keys will be empty in production mode to avoid performance overhead.`);
-	return Reflect.ownKeys(target);
-};
-function normalizePropsOrEmits(props) {
-	return isArray(props) ? props.reduce((normalized, p) => (normalized[p] = null, normalized), {}) : props;
-}
-let shouldCacheAccess = true;
-function resolveMergedOptions(instance) {
-	const base = instance.type;
-	const { mixins, extends: extendsOptions } = base;
-	const { mixins: globalMixins, optionsCache: cache, config: { optionMergeStrategies } } = instance.appContext;
-	const cached = cache.get(base);
-	let resolved;
-	if (cached) resolved = cached;
-	else if (!globalMixins.length && !mixins && !extendsOptions) resolved = base;
-	else {
-		resolved = {};
-		if (globalMixins.length) globalMixins.forEach((m) => mergeOptions(resolved, m, optionMergeStrategies, true));
-		mergeOptions(resolved, base, optionMergeStrategies);
-	}
-	if (isObject$1(base)) cache.set(base, resolved);
-	return resolved;
-}
-function mergeOptions(to, from, strats, asMixin = false) {
-	const { mixins, extends: extendsOptions } = from;
-	if (extendsOptions) mergeOptions(to, extendsOptions, strats, true);
-	if (mixins) mixins.forEach((m) => mergeOptions(to, m, strats, true));
-	for (const key in from) if (asMixin && key === "expose") warn$1(`"expose" option is ignored when declared in mixins or extends. It should only be declared in the base component itself.`);
-	else {
-		const strat = internalOptionMergeStrats[key] || strats && strats[key];
-		to[key] = strat ? strat(to[key], from[key]) : from[key];
-	}
-	return to;
-}
-const internalOptionMergeStrats = {
-	data: mergeDataFn,
-	props: mergeEmitsOrPropsOptions,
-	emits: mergeEmitsOrPropsOptions,
-	methods: mergeObjectOptions,
-	computed: mergeObjectOptions,
-	beforeCreate: mergeAsArray,
-	created: mergeAsArray,
-	beforeMount: mergeAsArray,
-	mounted: mergeAsArray,
-	beforeUpdate: mergeAsArray,
-	updated: mergeAsArray,
-	beforeDestroy: mergeAsArray,
-	beforeUnmount: mergeAsArray,
-	destroyed: mergeAsArray,
-	unmounted: mergeAsArray,
-	activated: mergeAsArray,
-	deactivated: mergeAsArray,
-	errorCaptured: mergeAsArray,
-	serverPrefetch: mergeAsArray,
-	components: mergeObjectOptions,
-	directives: mergeObjectOptions,
-	watch: mergeWatchOptions,
-	provide: mergeDataFn,
-	inject: mergeInject
-};
-function mergeDataFn(to, from) {
-	if (!from) return to;
-	if (!to) return from;
-	return function mergedDataFn() {
-		return extend(isFunction(to) ? to.call(this, this) : to, isFunction(from) ? from.call(this, this) : from);
-	};
-}
-function mergeInject(to, from) {
-	return mergeObjectOptions(normalizeInject(to), normalizeInject(from));
-}
-function normalizeInject(raw) {
-	if (isArray(raw)) {
-		const res = {};
-		for (let i = 0; i < raw.length; i++) res[raw[i]] = raw[i];
-		return res;
-	}
-	return raw;
-}
-function mergeAsArray(to, from) {
-	return to ? [...new Set([].concat(to, from))] : from;
-}
-function mergeObjectOptions(to, from) {
-	return to ? extend(/* @__PURE__ */ Object.create(null), to, from) : from;
-}
-function mergeEmitsOrPropsOptions(to, from) {
-	if (to) {
-		if (isArray(to) && isArray(from)) return [.../* @__PURE__ */ new Set([...to, ...from])];
-		return extend(/* @__PURE__ */ Object.create(null), normalizePropsOrEmits(to), normalizePropsOrEmits(from != null ? from : {}));
-	} else return from;
-}
-function mergeWatchOptions(to, from) {
-	if (!to) return from;
-	if (!from) return to;
-	const merged = extend(/* @__PURE__ */ Object.create(null), to);
-	for (const key in from) merged[key] = mergeAsArray(to[key], from[key]);
-	return merged;
-}
+createHook("bm");
+createHook("m");
+createHook("bu");
+createHook("u");
+createHook("bum");
+createHook("um");
+createHook("sp");
+createHook("rtg");
+createHook("rtc");
 function createAppContext() {
 	return {
 		app: null,
@@ -2002,33 +1379,25 @@ let currentApp = null;
 function inject(key, defaultValue, treatDefaultAsFactory = false) {
 	const instance = getCurrentInstance();
 	if (instance || currentApp) {
-		let provides = currentApp ? currentApp._context.provides : instance ? instance.parent == null || instance.ce ? instance.vnode.appContext && instance.vnode.appContext.provides : instance.parent.provides : void 0;
+		let provides = instance ? instance.parent == null || instance.ce ? instance.vnode.appContext && instance.vnode.appContext.provides : instance.parent.provides : void 0;
 		if (provides && key in provides) return provides[key];
 		else if (arguments.length > 1) return treatDefaultAsFactory && isFunction(defaultValue) ? defaultValue.call(instance && instance.proxy) : defaultValue;
-		else warn$1(`injection "${String(key)}" not found.`);
-	} else warn$1(`inject() can only be used inside setup() or functional components.`);
+	}
 }
 const ssrContextKey = Symbol.for("v-scx");
 const useSSRContext = () => {
 	{
 		const ctx = inject(ssrContextKey);
-		if (!ctx) warn$1(`Server rendering context not provided. Make sure to only call useSSRContext() conditionally in the server build.`);
+		if (!ctx) {}
 		return ctx;
 	}
 };
 function watch(source, cb, options) {
-	if (!isFunction(cb)) warn$1(`\`watch(fn, options?)\` signature has been moved to a separate API. Use \`watchEffect(fn, options?)\` instead. \`watch\` now only supports \`watch(source, cb, options?) signature.`);
 	return doWatch(source, cb, options);
 }
 function doWatch(source, cb, options = EMPTY_OBJ) {
 	const { immediate, deep, flush, once } = options;
-	if (!cb) {
-		if (immediate !== void 0) warn$1(`watch() "immediate" option is only respected when using the watch(source, callback, options?) signature.`);
-		if (deep !== void 0) warn$1(`watch() "deep" option is only respected when using the watch(source, callback, options?) signature.`);
-		if (once !== void 0) warn$1(`watch() "once" option is only respected when using the watch(source, callback, options?) signature.`);
-	}
 	const baseWatchOptions = extend({}, options);
-	baseWatchOptions.onWarn = warn$1;
 	const runsImmediately = cb && immediate || !cb && flush !== "post";
 	let ssrCleanup;
 	if (isInSSRComponentSetup) {
@@ -2073,47 +1442,16 @@ function doWatch(source, cb, options = EMPTY_OBJ) {
 	}
 	return watchHandle;
 }
-function instanceWatch(source, value, options) {
-	const publicThis = this.proxy;
-	const getter = isString(source) ? source.includes(".") ? createPathGetter(publicThis, source) : () => publicThis[source] : source.bind(publicThis, publicThis);
-	let cb;
-	if (isFunction(value)) cb = value;
-	else {
-		cb = value.handler;
-		options = value;
-	}
-	const reset = setCurrentInstance(this);
-	const res = doWatch(getter, cb.bind(publicThis), options);
-	reset();
-	return res;
-}
-function createPathGetter(ctx, path) {
-	const segments = path.split(".");
-	return () => {
-		let cur = ctx;
-		for (let i = 0; i < segments.length && cur; i++) cur = cur[segments[i]];
-		return cur;
-	};
-}
-let accessedAttrs = false;
-function markAttrsAccessed() {
-	accessedAttrs = true;
-}
 const queuePostRenderEffect = queueEffectWithSuspense;
 function queueEffectWithSuspense(fn, suspense) {
 	if (suspense && suspense.pendingBranch) if (isArray(fn)) suspense.effects.push(...fn);
 	else suspense.effects.push(fn);
 	else queuePostFlushCb(fn);
 }
-const Fragment = Symbol.for("v-fgt");
-const Text = Symbol.for("v-txt");
-const Comment = Symbol.for("v-cmt");
-const Static = Symbol.for("v-stc");
-const emptyAppContext = createAppContext();
+createAppContext();
 let currentInstance = null;
 const getCurrentInstance = () => currentInstance || currentRenderingInstance;
 let internalSetCurrentInstance;
-let setInSSRSetupState;
 {
 	const g = getGlobalThis();
 	const registerGlobalSetter = (key, setter) => {
@@ -2126,7 +1464,7 @@ let setInSSRSetupState;
 		};
 	};
 	internalSetCurrentInstance = registerGlobalSetter(`__VUE_INSTANCE_SETTERS__`, (v) => currentInstance = v);
-	setInSSRSetupState = registerGlobalSetter(`__VUE_SSR_SETTERS__`, (v) => isInSSRComponentSetup = v);
+	registerGlobalSetter(`__VUE_SSR_SETTERS__`, (v) => isInSSRComponentSetup = v);
 }
 const setCurrentInstance = (instance) => {
 	const prev = currentInstance;
@@ -2137,229 +1475,10 @@ const setCurrentInstance = (instance) => {
 		internalSetCurrentInstance(prev);
 	};
 };
-function isStatefulComponent(instance) {
-	return instance.vnode.shapeFlag & 4;
-}
 let isInSSRComponentSetup = false;
-function getComponentPublicInstance(instance) {
-	if (instance.exposed) return instance.exposeProxy || (instance.exposeProxy = new Proxy(proxyRefs(markRaw(instance.exposed)), {
-		get(target, key) {
-			if (key in target) return target[key];
-			else if (key in publicPropertiesMap) return publicPropertiesMap[key](instance);
-		},
-		has(target, key) {
-			return key in target || key in publicPropertiesMap;
-		}
-	}));
-	else return instance.proxy;
-}
-const classifyRE = /(?:^|[-_])\w/g;
-const classify = (str) => str.replace(classifyRE, (c) => c.toUpperCase()).replace(/[-_]/g, "");
-function getComponentName(Component, includeInferred = true) {
-	return isFunction(Component) ? Component.displayName || Component.name : Component.name || includeInferred && Component.__name;
-}
-function formatComponentName(instance, Component, isRoot = false) {
-	let name = getComponentName(Component);
-	if (!name && Component.__file) {
-		const match = Component.__file.match(/([^/\\]+)\.\w+$/);
-		if (match) name = match[1];
-	}
-	if (!name && instance) {
-		const inferFromRegistry = (registry) => {
-			for (const key in registry) if (registry[key] === Component) return key;
-		};
-		name = inferFromRegistry(instance.components) || instance.parent && inferFromRegistry(instance.parent.type.components) || inferFromRegistry(instance.appContext.components);
-	}
-	return name ? classify(name) : isRoot ? `App` : `Anonymous`;
-}
-function isClassComponent(value) {
-	return isFunction(value) && "__vccOpts" in value;
-}
 const computed = (getterOrOptions, debugOptions) => {
-	const c = computed$1(getterOrOptions, debugOptions, isInSSRComponentSetup);
-	{
-		const i = getCurrentInstance();
-		if (i && i.appContext.config.warnRecursiveComputed) c._warnRecursive = true;
-	}
-	return c;
+	return computed$1(getterOrOptions, debugOptions, isInSSRComponentSetup);
 };
-function initCustomFormatter() {
-	if (typeof window === "undefined") return;
-	const vueStyle = { style: "color:#3ba776" };
-	const numberStyle = { style: "color:#1677ff" };
-	const stringStyle = { style: "color:#f5222d" };
-	const keywordStyle = { style: "color:#eb2f96" };
-	const formatter = {
-		__vue_custom_formatter: true,
-		header(obj) {
-			if (!isObject$1(obj)) return null;
-			if (obj.__isVue) return [
-				"div",
-				vueStyle,
-				`VueInstance`
-			];
-			else if (isRef(obj)) {
-				pauseTracking();
-				const value = obj.value;
-				resetTracking();
-				return [
-					"div",
-					{},
-					[
-						"span",
-						vueStyle,
-						genRefFlag(obj)
-					],
-					"<",
-					formatValue(value),
-					`>`
-				];
-			} else if (isReactive(obj)) return [
-				"div",
-				{},
-				[
-					"span",
-					vueStyle,
-					isShallow(obj) ? "ShallowReactive" : "Reactive"
-				],
-				"<",
-				formatValue(obj),
-				`>${isReadonly(obj) ? ` (readonly)` : ``}`
-			];
-			else if (isReadonly(obj)) return [
-				"div",
-				{},
-				[
-					"span",
-					vueStyle,
-					isShallow(obj) ? "ShallowReadonly" : "Readonly"
-				],
-				"<",
-				formatValue(obj),
-				">"
-			];
-			return null;
-		},
-		hasBody(obj) {
-			return obj && obj.__isVue;
-		},
-		body(obj) {
-			if (obj && obj.__isVue) return [
-				"div",
-				{},
-				...formatInstance(obj.$)
-			];
-		}
-	};
-	function formatInstance(instance) {
-		const blocks = [];
-		if (instance.type.props && instance.props) blocks.push(createInstanceBlock("props", toRaw(instance.props)));
-		if (instance.setupState !== EMPTY_OBJ) blocks.push(createInstanceBlock("setup", instance.setupState));
-		if (instance.data !== EMPTY_OBJ) blocks.push(createInstanceBlock("data", toRaw(instance.data)));
-		const computed$2 = extractKeys(instance, "computed");
-		if (computed$2) blocks.push(createInstanceBlock("computed", computed$2));
-		const injected = extractKeys(instance, "inject");
-		if (injected) blocks.push(createInstanceBlock("injected", injected));
-		blocks.push([
-			"div",
-			{},
-			[
-				"span",
-				{ style: keywordStyle.style + ";opacity:0.66" },
-				"$ (internal): "
-			],
-			["object", { object: instance }]
-		]);
-		return blocks;
-	}
-	function createInstanceBlock(type, target) {
-		target = extend({}, target);
-		if (!Object.keys(target).length) return ["span", {}];
-		return [
-			"div",
-			{ style: "line-height:1.25em;margin-bottom:0.6em" },
-			[
-				"div",
-				{ style: "color:#476582" },
-				type
-			],
-			[
-				"div",
-				{ style: "padding-left:1.25em" },
-				...Object.keys(target).map((key) => {
-					return [
-						"div",
-						{},
-						[
-							"span",
-							keywordStyle,
-							key + ": "
-						],
-						formatValue(target[key], false)
-					];
-				})
-			]
-		];
-	}
-	function formatValue(v, asRaw = true) {
-		if (typeof v === "number") return [
-			"span",
-			numberStyle,
-			v
-		];
-		else if (typeof v === "string") return [
-			"span",
-			stringStyle,
-			JSON.stringify(v)
-		];
-		else if (typeof v === "boolean") return [
-			"span",
-			keywordStyle,
-			v
-		];
-		else if (isObject$1(v)) return ["object", { object: asRaw ? toRaw(v) : v }];
-		else return [
-			"span",
-			stringStyle,
-			String(v)
-		];
-	}
-	function extractKeys(instance, type) {
-		const Comp = instance.type;
-		if (isFunction(Comp)) return;
-		const extracted = {};
-		for (const key in instance.ctx) if (isKeyOfType(Comp, key, type)) extracted[key] = instance.ctx[key];
-		return extracted;
-	}
-	function isKeyOfType(Comp, key, type) {
-		const opts = Comp[type];
-		if (isArray(opts) && opts.includes(key) || isObject$1(opts) && key in opts) return true;
-		if (Comp.extends && isKeyOfType(Comp.extends, key, type)) return true;
-		if (Comp.mixins && Comp.mixins.some((m) => isKeyOfType(m, key, type))) return true;
-	}
-	function genRefFlag(v) {
-		if (isShallow(v)) return `ShallowRef`;
-		if (v.effect) return `ComputedRef`;
-		return `Ref`;
-	}
-	if (window.devtoolsFormatters) window.devtoolsFormatters.push(formatter);
-	else window.devtoolsFormatters = [formatter];
-}
-
-//#endregion
-//#region node_modules/.pnpm/vue@3.5.25/node_modules/vue/dist/vue.runtime.esm-bundler.js
-/**
-* vue v3.5.25
-* (c) 2018-present Yuxi (Evan) You and Vue contributors
-* @license MIT
-**/
-function initDev() {
-	initCustomFormatter();
-}
-initDev();
-
-//#endregion
-//#region node_modules/.pnpm/@vueuse+shared@13.9.0_vue@3.5.25/node_modules/@vueuse/shared/index.mjs
 function tryOnScopeDispose(fn) {
 	if (getCurrentScope()) {
 		onScopeDispose(fn);
@@ -2368,7 +1487,7 @@ function tryOnScopeDispose(fn) {
 	return false;
 }
 const isClient = typeof window !== "undefined" && typeof document !== "undefined";
-const isWorker = typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
+typeof WorkerGlobalScope !== "undefined" && globalThis instanceof WorkerGlobalScope;
 const toString = Object.prototype.toString;
 const isObject = (val) => toString.call(val) === "[object Object]";
 function toArray(value) {
@@ -2381,9 +1500,9 @@ function cacheStringFunction(fn) {
 	};
 }
 const hyphenateRE = /\B([A-Z])/g;
-const hyphenate = cacheStringFunction((str) => str.replace(hyphenateRE, "-$1").toLowerCase());
+cacheStringFunction((str) => str.replace(hyphenateRE, "-$1").toLowerCase());
 const camelizeRE = /-(\w)/g;
-const camelize = cacheStringFunction((str) => {
+cacheStringFunction((str) => {
 	return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : "");
 });
 function toRefs(objectRef, options = {}) {
@@ -2418,13 +1537,10 @@ function watchImmediate(source, cb, options) {
 		immediate: true
 	});
 }
-
-//#endregion
-//#region node_modules/.pnpm/@vueuse+core@13.9.0_vue@3.5.25/node_modules/@vueuse/core/index.mjs
 const defaultWindow = isClient ? window : void 0;
-const defaultDocument = isClient ? window.document : void 0;
-const defaultNavigator = isClient ? window.navigator : void 0;
-const defaultLocation = isClient ? window.location : void 0;
+isClient && window.document;
+isClient && window.navigator;
+isClient && window.location;
 function unrefElement(elRef) {
 	var _a;
 	const plain = toValue(elRef);
@@ -2515,14 +1631,14 @@ function useDraggable(target, options = {}) {
 			x,
 			y
 		};
-		onMove == null || onMove(position.value, e);
+		onMove?.(position.value, e);
 		handleEvent(e);
 	};
 	const end = (e) => {
 		if (toValue(options.disabled) || !filterEvent(e)) return;
 		if (!pressedDelta.value) return;
 		pressedDelta.value = void 0;
-		onEnd == null || onEnd(position.value, e);
+		onEnd?.(position.value, e);
 		handleEvent(e);
 	};
 	if (isClient) {
@@ -2544,49 +1660,8 @@ function useDraggable(target, options = {}) {
 		style: computed(() => `left:${position.value.x}px;top:${position.value.y}px;`)
 	};
 }
-const DEFAULT_UNITS = [
-	{
-		max: 6e4,
-		value: 1e3,
-		name: "second"
-	},
-	{
-		max: 276e4,
-		value: 6e4,
-		name: "minute"
-	},
-	{
-		max: 72e6,
-		value: 36e5,
-		name: "hour"
-	},
-	{
-		max: 5184e5,
-		value: 864e5,
-		name: "day"
-	},
-	{
-		max: 24192e5,
-		value: 6048e5,
-		name: "week"
-	},
-	{
-		max: 28512e6,
-		value: 2592e6,
-		name: "month"
-	},
-	{
-		max: Number.POSITIVE_INFINITY,
-		value: 31536e6,
-		name: "year"
-	}
-];
-
-//#endregion
-//#region src/index.ts
+Number.POSITIVE_INFINITY;
 var _myFn, _myFn2;
 window.aaa = useDraggable;
 const abc = (_myFn = (_myFn2 = myFn) === null || _myFn2 === void 0 ? void 0 : _myFn2("test")) !== null && _myFn !== void 0 ? _myFn : Math.random();
 console.log(abc);
-
-//#endregion
